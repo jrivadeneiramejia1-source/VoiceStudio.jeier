@@ -66,21 +66,22 @@ through alembic with a tested upgrade path.
 
 **Local-first.** Nothing leaves the machine without an explicit yes, and the app
 stays fully functional with everything declined. No third-party endpoints for
-bug reporting or crash dumps. No PAT/token-based GitHub posting from the app.
-The single sanctioned external endpoint is the opt-in, consent-gated Supermetry
-analytics (`config/analytics.json`), which must never grow exception or DOM autocapture.
+bug reporting or crash dumps beyond the separately opted-in failure reports
+described in `CLAUDE.md`. No PAT/token-based GitHub posting from the app.
+The only sanctioned external calls are the ones listed under "Local-first
+guarantee preserved" in `CLAUDE.md`; treat any other as blocking. Analytics
+(`config/analytics.json`) must never grow exception or DOM autocapture.
 
 **Keep main green.** A merge must never break CI. Dependency, lockfile, and
-config changes must be validated against *every* consumer — `frontend/` is a bun
-workspace monorepo whose lockfile is the repo-root `bun.lock`, and
-`deploy/Dockerfile` runs `bun install --frozen-lockfile`, so a `package.json`
-change without a regenerated root lockfile is CI-green and Docker-red.
+config changes must be validated against *every* consumer — the root
+`package.json` is a bun workspace (member: `electron/`) whose lockfile is the
+repo-root `bun.lock`, and `deploy/Dockerfile` runs `bun install
+--frozen-lockfile`, so a `package.json` change without a regenerated root
+lockfile is CI-green and Docker-red.
 
-**Versioning.** `frontend/package.json` is the single source of truth. Three
-mirrors stay in lockstep: `frontend/src-tauri/Cargo.toml`, `pyproject.toml`, and
-`_FALLBACK_VERSION` in `backend/core/version.py`. Never hand-edit a mirror or
-re-hardcode a literal in `tauri.conf.json`. `Cargo.lock` must match the manifest
-or `cargo build --locked` fails.
+**Versioning.** The root `package.json` is the single source of truth. Two
+mirrors stay in lockstep with it: `pyproject.toml` and `_FALLBACK_VERSION` in
+`backend/core/version.py`. Never edit a mirror on its own.
 
 **Docs-sync.** A change that alters what README, `.github/*`, or `docs/**`
 describe must update those docs in the *same* change. Stale docs are bugs.
@@ -92,7 +93,7 @@ contributor credit where due. Highlights bullets do **not** carry refs — the
 `###` entries do. Never edit an already-published version's section.
 
 **Localisation.** No hardcoded non-English user-facing text outside
-`frontend/src/i18n/`. Functional CJK is allowed via the allowlist in
+`electron/src/renderer/src/i18n/`. Functional CJK is allowed via the allowlist in
 `tests/test_no_hardcoded_cjk.py`, with a justification.
 
 **Mechanical rules belong in tests, not in review.** Changelog style, locale
